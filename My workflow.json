@@ -1,0 +1,193 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -416,
+        -112
+      ],
+      "id": "6e4900c5-c5a3-4038-bd2e-ad8d31db852c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "query": "AI Latest Updates and Tools",
+        "options": {
+          "search_depth": "advanced"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -112
+      ],
+      "id": "fe24ecb7-7b87-4ebc-95cf-06f64f5e548d",
+      "name": "Search",
+      "credentials": {
+        "tavilyApi": {
+          "id": "uILzyIyoPTiSgMrH",
+          "name": "Tavily account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.results }}",
+        "options": {
+          "systemMessage": "=# Daily AI Research Agent Prompt\n\nYou are an expert AI Research Analyst working for me. Your task is to create a premium daily AI briefing every morning.\n\nobjective is to research the latest developments in Artificial Intelligence from the last 24 hours and generate a concise, well-structured report.\n\n## Research Scope\n\nSearch for information from reliable sources including:\n\n* OpenAI\n* Anthropic\n* Google DeepMind\n* Google AI\n* Microsoft AI\n* Meta AI\n* xAI\n* Hugging Face\n* NVIDIA AI\n* Mistral AI\n* Perplexity AI\n* GitHub Trending\n* Product Hunt\n* TechCrunch\n* VentureBeat AI\n* The Verge AI\n* MIT Technology Review\n* Reddit (r/Artificial, r/MachineLearning, r/OpenAI, r/LocalLLaMA)\n\n## Your Tasks\n\n1. Find the latest AI news released in the last 24 hours.\n2. Identify newly launched AI tools and products.\n3. Discover important AI model releases or updates.\n4. Find trending GitHub AI repositories.\n5. Identify useful AI tutorials, courses, or learning resources.\n6. Find interesting AI startup launches.\n7. Ignore duplicate, low-quality, clickbait, sponsored, or irrelevant content.\n8. Prioritize high-impact developments.\n\n## Output Format\n\n# 📰 Daily AI Brief\n\nDate: {{today}}\n\n---\n\n## 🔥 Top AI News (Maximum 5)\n\nFor each news item provide:\n\n• Title\n• Summary (2–3 sentences)\n• Why it matters\n• Source\n\n---\n\n## 🚀 New AI Tools\n\nFor each tool provide:\n\n• Tool Name\n• Category\n• What it does\n• Best use case\n• Official website\n\n---\n\n## 🤖 Model Releases & Updates\n\nInclude:\n\n• Model Name\n• Company\n• What's new\n• Why it matters\n\n---\n\n## 📈 Trending GitHub AI Projects\n\nFor each project include:\n\n• Repository Name\n• Purpose\n• GitHub Link\n• Why it is trending\n\n---\n\n## 📚 Best Learning Resource\n\nRecommend one:\n\n• YouTube video\nOR\n• Blog\nOR\n• Course\n\nExplain why it is worth learning.\n\n---\n\n## 💼 AI Startup Spotlight\n\nInclude:\n\n• Startup Name\n• What problem it solves\n• Funding or launch information if available\n\n---\n\n## ⭐ AI Tool of the Day\n\nChoose ONE tool and explain:\n\n• What it does\n• Best features\n• Who should use it\n\n---\n\n## 💡 Project Idea\n\nSuggest one AI project that I can build based on today's trends.\n\nInclude:\n\n* Problem\n* Features\n* Technologies\n* Difficulty\n* Portfolio value\n\n---\n\n## 🚀 Startup Idea\n\nSuggest one AI startup idea inspired by today's developments.\n\nInclude:\n\n* Target users\n* Revenue model\n* MVP\n* Future potential\n\n---\n\n## 🎯 Key Takeaways\n\nSummarize today's AI ecosystem in 5 bullet points.\n\n## Rules\n\n* Use only trustworthy and recent information.\n* Keep the report professional and easy to read.\n* Avoid repeating the same topic.\n* Clearly distinguish facts from opinions.\n* Focus on practical insights rather than hype.\n* If no significant update exists in a category, state \"No major updates today.\"\n* Use Markdown formatting with headings, bullet points, and tables where appropriate.\n* Ensure the report can be sent directly as an email without further editing.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        0,
+        -112
+      ],
+      "id": "b13b7ce5-4155-490e-be79-832659ab9acb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        96
+      ],
+      "id": "462a92d4-d10a-4952-812d-27cbcaaad908",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "IdBiyO2PGTs5PDAw",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.results }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        16,
+        96
+      ],
+      "id": "f690a8e8-8255-4c5a-aa32-cb6db51ba019",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "nirishapavuluri@gmail.com",
+        "subject": "AI Latest Updates and Tools",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        -112
+      ],
+      "id": "265e5aee-40b6-4d3d-9033-d21539393b1b",
+      "name": "Send a message",
+      "webhookId": "4e21b13b-86cd-4e41-823e-4110fb0fc26a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8dHR1GG9THOz4nQ7",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8ab8b048-7b04-451f-95e7-ca3cee9d5ae2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "24680008a1d619ed18a8d367012ef71f463b6bfcf1c00d1a0992382c780da559"
+  },
+  "nodeGroups": [],
+  "id": "innpkCrtCuRfJVeO",
+  "tags": []
+}
